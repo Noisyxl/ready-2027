@@ -1,0 +1,8 @@
+# ready.2027
+Plain HTML, no build. Put this folder on Vercel as it is.
+
+All text is in `data.js`. The door is at the end of that file:
+- `FOLLOW` the X account to follow (also in `lib/x.js`, or env `FOLLOW`)
+- `POST` full link of your X post, if only that post should open the site
+
+Real follow check (optional). In Vercel, Settings, Environment Variables: `X_CLIENT_ID`, `X_CLIENT_SECRET`, `SITE_URL`. In the X developer portal set the callback to `https://YOUR-SITE/api/callback`. Without the keys the site trusts the visitor.

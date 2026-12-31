@@ -20,7 +20,7 @@ const inTab={big:n=>BIG.includes(n.name),ai:n=>n.f==='ai',build:n=>n.f==='build'
 /* colours run from night to dawn along the row */
 const SKY=[[37,29,77],[70,52,128],[150,78,126],[232,102,84],[255,154,114],[255,195,160]];
 const tone=v=>{const a=v*(SKY.length-1),i=Math.min(SKY.length-2,a|0),k=a-i,c=SKY[i].map((x,j)=>Math.round(x+(SKY[i+1][j]-x)*k));return`--c:rgb(${c});--t:${(c[0]*.299+c[1]*.587+c[2]*.114)>128?'#1d1739':'#fff'}`};
-const qt=c=>c.k==='q'?'“'+E(c.say)+'”':E(c.say),oimg=k=>(window.IMG&&IMG['o/'+k])||`o/${k}.webp`,gimg=k=>(window.IMG&&IMG['g/'+k])||`g/${k}.webp`,pic=n=>ROOM[n]?`<img class="bs" src="${gimg(ROOM[n][0]+'-b')}" alt="">`:THINGS[n]?`<img class="ob" src="${oimg(THINGS[n])}" alt="">`:PHOTOS[n]?`<img src="${E(PHOTOS[n])}" alt="">`:`<span class="g" aria-hidden="true">${E(n.split(' ').pop()[0])}</span>`;
+const qt=c=>c.k==='q'?'“'+E(c.say)+'”':E(c.say),oimg=k=>(window.IMG&&IMG['o/'+k])||`o/${k}.webp`,gimg=k=>(window.IMG&&IMG['g/'+k])||`g/${k}.webp`,pic=n=>ROOM[n]?`<img class="bs" loading="lazy" src="${gimg(ROOM[n][0]+'-b')}" alt="">`:THINGS[n]?`<img class="ob" loading="lazy" src="${oimg(THINGS[n])}" alt="">`:PHOTOS[n]?`<img src="${E(PHOTOS[n])}" alt="">`:`<span class="g" aria-hidden="true">${E(n.split(' ').pop()[0])}</span>`;
 let tab='build',cur1=0,row=[],stop=false;
 function stage(){row=[...P.values()].filter(inTab[tab]);
  $('stage').innerHTML=row.map((n,i)=>`<button class="p${ROOM[n.name]?' bu':THINGS[n.name]?' th':PHOTOS[n.name]?' im':''}" data-i="${i}" style="${tone(row.length>1?i/(row.length-1):0)}" aria-label="${E(n.name)}: open">${pic(n.name)}<span class="q">${qt(n.l[LEAD[n.name]||0])}</span><span class="n">${E(n.name)}<small>${E(n.who)}</small></span></button>`).join('');on(0);
@@ -43,12 +43,14 @@ const find=s=>{const[n,k]=s.split('#');return C.filter(c=>c.name===n)[+k||0]};
 /* classes */
 const LR=T(LEARN).map(([who,title,note,price,g,url],i)=>({i,who,title,note,price,g,url}));
 const li=c=>`<button class="li" data-c="${c.i}"><span class="fc">${pic(c.who)}</span><b>${E(c.title)}</b><em class="${c.price==='Free'?'':'pd'}">${E(c.price)}</em><p>${E(c.who)}. ${E(c.note)}</p></button>`;
-$('c3').innerHTML=[['rich','Get rich','abel','#ffd98a'],['smart','Get smart','brain','#ffc0d0'],['better','Get better','dumb','#c9d8ff']].map(([g,t,o,b])=>`<div class="gr" style="--gb:${b}"><img src="${oimg(o)}" alt=""><h3>${t}</h3>${LR.filter(c=>c.g===g).map(li).join('')}</div>`).join('');
+$('c3').innerHTML=[['rich','Get rich','abel','#ffd98a'],['smart','Get smart','brain','#ffc0d0'],['better','Get better','dumb','#c9d8ff']].map(([g,t,o,b])=>`<div class="gr" style="--gb:${b}"><img loading="lazy" src="${oimg(o)}" alt=""><h3>${t}</h3>${LR.filter(c=>c.g===g).map(li).join('')}</div>`).join('');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=LR[+b.dataset.c];if(ok())window.open(c.url,'_blank','noopener');else gate(()=>{person(P.get(c.who),tone(.3))},c.who)});
 /* the room: point at a person, they light up and speak */
-$('all').src=gimg('all');document.querySelectorAll('[data-ob]').forEach(e=>e.src=oimg(e.dataset.ob));const RN=Object.keys(ROOM);let ri=-1,free=true;
-$('bub').insertAdjacentHTML('beforebegin',RN.map((n,i)=>{const[f,x,y,w,h]=ROOM[n],fr=i>7,hh=fr?h:Math.min(h,(i===7?33.4:37)-y);return`<button class="fg${fr?' fr':''}" data-i="${i}" style="left:${x}%;top:${y}%;width:${w}%;height:${hh}%;z-index:${fr?2:1};--hh:${(h/hh*100).toFixed(2)}%" aria-label="${E(n)}"><img src="${gimg(f)}" alt="" loading="lazy"></button>`}).join(''));
+if(window.IMG)$('all').src=gimg('all');document.querySelectorAll('[data-ob]').forEach(e=>e.src=oimg(e.dataset.ob));const RN=Object.keys(ROOM);let ri=-1,free=true;
+$('bub').insertAdjacentHTML('beforebegin',RN.map((n,i)=>{const[f,x,y,w,h]=ROOM[n],fr=i>7,hh=fr?h:Math.min(h,(i===7?33.4:37)-y);return`<button class="fg${fr?' fr':''}" data-i="${i}" style="left:${x}%;top:${y}%;width:${w}%;height:${hh}%;z-index:${fr?2:1};--hh:${(h/hh*100).toFixed(2)}%" aria-label="${E(n)}"><img data-s="${gimg(f)}" alt=""></button>`}).join(''));
 const F2=[...document.querySelectorAll('.fg')];
+/* the big picture goes first, the cut-outs only after it */
+{const A=$('all');let up=0;const cuts=()=>{if(up)return;up=1;A.style.background='none';F2.forEach(f=>{const i=f.firstElementChild;i.src=i.dataset.s})};if(A.complete&&A.naturalWidth)cuts();else{A.addEventListener('load',cuts);if(!window.IMG)setTimeout(()=>{if(!A.naturalWidth)A.src='g/all.webp?r=w'},5000)}}
 function room(i){if(i===ri)return;ri=i;F2.forEach((f,k)=>f.classList.toggle('on',k===i));$('pic').classList.toggle('on',i>=0);if(i<0)return;
  const n=P.get(RN[i]),[,x,y,w]=ROOM[n.name],v=VIDEOS[n.name],b=$('bub'),right=x+w/2<50,c=n.l[LEAD[n.name]||0],k=n.l.length,kl=LR.filter(q=>q.who===n.name).length,foot=[kl&&`${kl} ${kl>1?'classes':'class'}`,v&&'a video',`${k} ${k>1?'lessons':'lesson'}`].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' and $1');
  b.innerHTML=`<div class="say">${qt(c)}</div><span class="wh">${E(n.name)}</span><span class="ro">${E(n.who)}. ${E(c.when)}.</span><br><span class="pr">Press for ${foot}</span>`;
@@ -73,10 +75,10 @@ const away=()=>{const b=$('crowd').getBoundingClientRect();return b.top>innerHei
 /* the crowd: 24 little people, four for every goal. Hover a goal and its people jump. */
 const ORD=[];for(let n=1;n<5;n++)for(const g of['happy','money','ai','start','learn','job'])ORD.push(g+n);
 const R=small?4:2,per=24/R;
-$('crowd').insertAdjacentHTML('beforeend',Array.from({length:R},(_,q)=>`<div class="rw" data-r="${q}">${ORD.slice(q*per,q*per+per).map((k,c)=>`<button class="gu" style="--d:${((q*7+c*5)%13)/5}" data-k="${k}" aria-label="${E(TALK[k])}"><i>${E(TALK[k])}</i><span><img class="a" src="${img(k,'A')}" alt="" width="560" height="800"><img class="bb" data-src="${img(k,'B')}" alt="" width="560" height="800"></span></button>`).join('')}</div>`).join(''));
+$('crowd').insertAdjacentHTML('beforeend',Array.from({length:R},(_,q)=>`<div class="rw" data-r="${q}">${ORD.slice(q*per,q*per+per).map((k,c)=>`<button class="gu" style="--d:${((q*7+c*5)%13)/5}" data-k="${k}" aria-label="${E(TALK[k])}"><i>${E(TALK[k])}</i><span><img class="a" loading="lazy" fetchpriority="low" src="${img(k,'A')}" alt="" width="560" height="800"><img class="bb" data-src="${img(k,'B')}" alt="" width="560" height="800"></span></button>`).join('')}</div>`).join(''));
 const mob=()=>{const a=document.querySelectorAll('.gu');return a[Math.random()*a.length|0]};
 const loadB=()=>document.querySelectorAll('.bb').forEach(b=>{if(b.dataset.src){b.src=b.dataset.src;delete b.dataset.src}});
-addEventListener('load',()=>setTimeout(loadB,300));
+addEventListener('load',()=>setTimeout(loadB,2000));
 const team=g=>{$('crowd').classList.toggle('pick',!!g);document.querySelectorAll('.gu').forEach((m,i)=>{const o=!!g&&m.dataset.k.startsWith(g);m.classList.toggle('up',o);if(o)m.style.setProperty('--w8',(i%4)*70+'ms')})};
 $('crowd').onclick=e=>{const m=e.target.closest('.gu');if(m&&!busy){goal=m.dataset.k.replace(/\d/,'');wall='';ans=[];team(goal);q2();if(small)$('card').scrollIntoView({block:'center',behavior:'smooth'})}};
 /* somebody always has something to say */

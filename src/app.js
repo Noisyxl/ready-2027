@@ -50,7 +50,7 @@ if(window.IMG)$('all').src=gimg('all');document.querySelectorAll('[data-ob]').fo
 $('bub').insertAdjacentHTML('beforebegin',RN.map((n,i)=>{const[f,x,y,w,h]=ROOM[n],fr=i>7,hh=fr?h:Math.min(h,(i===7?33.4:37)-y);return`<button class="fg${fr?' fr':''}" data-i="${i}" style="left:${x}%;top:${y}%;width:${w}%;height:${hh}%;z-index:${fr?2:1};--hh:${(h/hh*100).toFixed(2)}%" aria-label="${E(n)}"><img data-s="${gimg(f)}" alt=""></button>`}).join(''));
 const F2=[...document.querySelectorAll('.fg')];
 /* the big picture goes first, the cut-outs only after it */
-{const A=$('all');let up=0;const cuts=()=>{if(up)return;up=1;A.style.background='none';F2.forEach(f=>{const i=f.firstElementChild;i.src=i.dataset.s})};if(A.complete&&A.naturalWidth)cuts();else{A.addEventListener('load',cuts);if(!window.IMG)setTimeout(()=>{if(!A.naturalWidth)A.src='g/all.webp?r=w'},5000)}}
+{const A=$('all');let up=0;const cuts=()=>{if(up)return;up=1;const rd=()=>setTimeout(()=>$('pic').classList.add('rdy'),1500);A.decode?A.decode().then(rd,rd):rd();F2.forEach(f=>{const i=f.firstElementChild;i.src=i.dataset.s})};if(A.complete&&A.naturalWidth)cuts();else{A.addEventListener('load',cuts);if(!window.IMG)setTimeout(()=>{if(!A.naturalWidth)A.src='g/all.webp?r=w'},5000)}}
 function room(i){if(i===ri)return;ri=i;F2.forEach((f,k)=>f.classList.toggle('on',k===i));$('pic').classList.toggle('on',i>=0);if(i<0)return;
  const n=P.get(RN[i]),[,x,y,w]=ROOM[n.name],v=VIDEOS[n.name],b=$('bub'),right=x+w/2<50,c=n.l[LEAD[n.name]||0],k=n.l.length,kl=LR.filter(q=>q.who===n.name).length,foot=[kl&&`${kl} ${kl>1?'classes':'class'}`,v&&'a video',`${k} ${k>1?'lessons':'lesson'}`].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' and $1');
  b.innerHTML=`<div class="say">${qt(c)}</div><span class="wh">${E(n.name)}</span><span class="ro">${E(n.who)}. ${E(c.when)}.</span><br><span class="pr">Press for ${foot}</span>`;
@@ -67,7 +67,7 @@ $('pic').onclick=e=>{const f=e.target.closest('.fg'),i=f&&!e.detail?+f.dataset.i
 $('mc').onclick=e=>{if(e.target.closest('[data-open]'))openR(ri)};$('sc2').addEventListener('touchstart',()=>{free=false},{passive:true});
 /* until somebody touches it, the picture introduces itself */
 const TOUR=[10,0,8,1,11,5,9,2,15,3,12,4,13,6,14,7];let ti=0;
-const tour=()=>{const b=$('pic').getBoundingClientRect();if(!free||document.hidden||$('dlg').open||b.top>innerHeight*.72||b.bottom<innerHeight*.25)return;room(TOUR[ti++%16])};setTimeout(tour,1400);setInterval(tour,3800);
+const tour=()=>{const b=$('pic').getBoundingClientRect();if(!free||document.hidden||$('dlg').open||b.top>innerHeight*.72||b.bottom<innerHeight*.25)return;room(TOUR[ti++%16])};setTimeout(tour,400);setInterval(tour,3800);
 /* the question */
 $('np').textContent=P.size-Object.keys(ROOM).length;
 const names=[...P.keys()],img=(k,q)=>(window.IMG&&IMG[k+q])||`c/${k}${q}.webp`;

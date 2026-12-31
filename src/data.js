@@ -183,7 +183,7 @@ const HIT='_296|_296|_19a2_3a4_172f1_4f2_89|_17a13_69c4_93f7_1f6_86|_16a15_29b5_
 // FOLLOW: the X account a visitor has to follow (no @). Change it here and in lib/x.js. Empty: no door.
 const FOLLOW='noisyb0y1';
 // POST: the X post that opens the site. Empty: any post by FOLLOW works.
-const POST='';
+const POST='https://x.com/noisyb0y1/status/2138734887955812753';
 // CLASSES by person: person | title | what it is | price | group (rich, smart, better) | link
 const LEARN=`
 Warren Buffett | His letters to shareholders | Every letter since 1977. Plain words, no jargon. | Free | rich | https://www.berkshirehathaway.com/letters/letters.html

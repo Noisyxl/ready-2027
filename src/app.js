@@ -28,7 +28,7 @@ function stage(){row=[...P.values()].filter(inTab[tab]);
 function on(i){cur1=i;[...$('stage').children].forEach((b,k)=>b.classList.toggle('on',k===i))}
 $('tabs').innerHTML=Object.keys(TAB).map(t=>`<button data-t="${t}">${TAB[t]}</button>`).join('');$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;stop=true;stage()}};
 const wide=matchMedia('(min-width:901px)');
-$('stage').addEventListener('pointerover',e=>{const b=e.target.closest('.p');if(b&&e.pointerType==='mouse'){stop=true;on(+b.dataset.i)}});
+$('stage').addEventListener('pointerover',e=>{const b=e.target.closest('.p');if(b&&e.pointerType!=='touch'){stop=true;on(+b.dataset.i)}});
 $('stage').addEventListener('focusin',e=>{const b=e.target.closest('.p');if(b&&b.matches(':focus-visible')){stop=true;on(+b.dataset.i)}});
 $('stage').onclick=e=>{const b=e.target.closest('.p');if(!b)return;const i=+b.dataset.i;stop=true;if(i!==cur1&&!wide.matches)return on(i);on(i);person(row[i],b.style.cssText)};
 stage();setInterval(()=>{if(!stop&&wide.matches&&!document.hidden&&$('stage').getBoundingClientRect().top<innerHeight*.7&&$('stage').getBoundingClientRect().bottom>0&&!matchMedia('(prefers-reduced-motion:reduce)').matches)on((cur1+1)%row.length)},3200);
@@ -60,8 +60,8 @@ function room(i){if(i===ri)return;ri=i;F2.forEach((f,k)=>f.classList.toggle('on'
 const openR=i=>{const n=P.get(RN[i]);person(n,tone((i%8)/7))};
 const HM=HIT.split('|').map(l=>{const o=[];for(const m of l.matchAll(/([_a-p])(\d+)/g))for(let n=+m[2];n--;)o.push('_abcdefghijklmnop'.indexOf(m[1])-1);return o});
 const under=e=>{const b=$('all').getBoundingClientRect(),X=(e.clientX-b.left)/b.width*296|0,Y=(e.clientY-b.top)/b.height*148|0;for(let d=0;d<5;d++)for(const[dx,dy]of[[0,0],[d,0],[-d,0],[0,d],[0,-d]]){const v=(HM[Y+dy]||[])[X+dx];if(v>=0)return v}return-1};
-$('pic').addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;free=false;const i=under(e);$('pic').style.cursor=i<0?'':'pointer';if(i>=0)room(i)});
-$('pic').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){room(-1);setTimeout(()=>{free=ri<0},2500)}});
+$('pic').addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;free=false;const i=under(e);$('pic').style.cursor=i<0?'':'pointer';if(i>=0)room(i)});
+$('pic').addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'){room(-1);setTimeout(()=>{free=ri<0},2500)}});
 $('pic').addEventListener('focusin',e=>{const f=e.target.closest('.fg');if(f&&f.matches(':focus-visible')){free=false;room(+f.dataset.i)}});
 $('pic').onclick=e=>{const f=e.target.closest('.fg'),i=f&&!e.detail?+f.dataset.i:under(e);if(i<0)return;free=false;if(small)return room(i);openR(i)};
 $('mc').onclick=e=>{if(e.target.closest('[data-open]'))openR(ri)};$('sc2').addEventListener('touchstart',()=>{free=false},{passive:true});
@@ -106,15 +106,20 @@ function count(){busy=true;const sc=PCT[ans.reduce((s,a)=>s+2-a,0)],G=goal,Wl=wa
 /* the door: post link, then follow. One time, then everything is open */
 let S={n:0};try{S=JSON.parse(localStorage.getItem('ready27')||'{"n":0}')}catch(e){}const saveS=()=>{try{localStorage.setItem('ready27',JSON.stringify(S))}catch(e){}};
 const ok=()=>!FOLLOW||S.n===2,RX=/^(?:https?:\/\/)?(?:www\.|mobile\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]+)\/status\/(\d+)/i;
+/* until the door is open, everything under the test is blurred */
+const lock=()=>{const l=!ok();document.documentElement.classList.toggle('lkd',l);$('lw').hidden=!l;$('lr').inert=l};
+$('lf').innerHTML=['Jensen Huang','Warren Buffett','Sam Altman'].map(n=>`<img src="${gimg(ROOM[n][0]+'-b')}" alt="" loading="lazy">`).join('');lock();
+$('lo').onclick=()=>gate(()=>$('classes').scrollIntoView(),'*');
+document.addEventListener('click',e=>{const a=e.target.closest('nav a[href^="#"]');if(!a||ok())return;const t=a.getAttribute('href');if(t==='#top'||t==='#test'||t==='#classes')return;e.preventDefault();gate(()=>$(t.slice(1)).scrollIntoView(),'*')});
 let after=null,forWho='',real=0,went=0,note='',chk=0,gone=0;
 function gate(f,who){if(ok())return f();after=f;forWho=who||'';if($('dlg').open)$('dlg').close();setTimeout(()=>{step();const i=$('dlg').querySelector('input');if(i&&!small)i.focus()},0)}
 function step(){const d=$('dlg');d.className='dr';const faces=(forWho&&ROOM[forWho]?[forWho]:['Jensen Huang','Warren Buffett','Sam Altman']).map(n=>`<img src="${gimg(ROOM[n][0]+'-b')}" alt="">`).join(''),L='<div class="xw"><button class="x">Close</button></div><div class="door"><div class="who">'+faces+'</div>';
- if(S.n===0){d.innerHTML=L+`<h2>${forWho?E(forWho.split(',')[0])+' is one step away':'Your result is ready'}</h2><p>Paste the link of the X post that brought you here.</p><form novalidate><input inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://x.com/${FOLLOW}/status/..." aria-label="Post link"><button class="btn">Next</button></form><p class="er" role="alert"></p><p>On X press Share, then Copy link.</p></div>`;
-  d.querySelector('form').onsubmit=e=>{e.preventDefault();const m=RX.exec(d.querySelector('input').value.trim());if(!m||m[1].toLowerCase()!==FOLLOW.toLowerCase()||POST&&m[2]!==(RX.exec(POST)||[])[2]){d.querySelector('.er').textContent=m?(POST&&m[1].toLowerCase()===FOLLOW.toLowerCase()?'That is another post. Copy the one that brought you here.':`That post is not from @${FOLLOW}.`):'That is not a post link. On X press Share, then Copy link.';const f=e.target;f.classList.remove('shk');void f.offsetWidth;f.classList.add('shk');return}S.n=1;saveS();step()}}
+ if(S.n===0){d.innerHTML=L+`<h2>${forWho==='*'?'One link, one follow, all yours':forWho?E(forWho.split(',')[0])+' is one step away':'Your result is ready'}</h2><p>Paste the link of the X post that brought you here.</p><form novalidate><input inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://x.com/${FOLLOW}/status/..." aria-label="Post link"><button class="btn">Next</button></form><p class="er" role="alert"></p><p>On X press Share, then Copy link.${POST?` <a class="op" href="${E(POST)}" target="_blank" rel="noopener">Show me the post</a>`:''}</p></div>`;
+  d.querySelector('form').onsubmit=e=>{e.preventDefault();const m=RX.exec(d.querySelector('input').value.trim());const pid=(RX.exec(POST)||[])[2];if(!m||(pid?m[2]!==pid:m[1].toLowerCase()!==FOLLOW.toLowerCase())){d.querySelector('.er').textContent=m?(POST&&m[1].toLowerCase()===FOLLOW.toLowerCase()?'That is another post. Copy the one that brought you here.':POST?'That is another post. Copy the link of the right one.':`That post is not from @${FOLLOW}.`):'That is not a post link. On X press Share, then Copy link.';const f=e.target;f.classList.remove('shk');void f.offsetWidth;f.classList.add('shk');return}S.n=1;saveS();step()}}
  else{const l=real===1&&went!==2;d.innerHTML=L+`<h2>One follow and all 45 open</h2><p>${l?`Sign in with X. If you follow @${FOLLOW}, it opens at once.`:`Follow @${FOLLOW} on X and come back here.`}</p><div class="btns">${l?'<a class="btn" href="/api/login">Continue with X</a>':`<a class="btn" id="fo" href="https://x.com/intent/follow?screen_name=${FOLLOW}" target="_blank" rel="noopener">Follow @${FOLLOW}</a>`}${!l&&(went||real===1)?`<button class="btn o" id="fk">${real===1?'Check again':'I followed, open it'}</button>`:''}</div><p class="er" id="nt" role="status">${E(note)}</p></div>`;
   const f=$('fo');if(f)f.onclick=()=>{gone=Date.now();if(real<1)setTimeout(()=>{went=1;if(S.n===1&&d.open&&!$('fk'))step()},900)};const k=$('fk');if(k)k.onclick=lookX}
  if(!d.open)d.showModal()}
-function win(){if(ok())return;S.n=2;saveS();const f=after;after=null;$('dlg').close();if(f)setTimeout(f,60)}
+function win(){if(ok())return;S.n=2;saveS();lock();const f=after;after=null;$('dlg').close();if(f)setTimeout(f,60)}
 async function lookX(){if(chk||S.n!==1)return;if(real<1)return win();chk=1;if($('nt'))$('nt').textContent='Checking with X...';let q={};try{q=await(await fetch('/api/check',{method:'POST'})).json()}catch(e){q={error:1}}chk=0;if(q.following||q.error)win();else if(q.login)location.href='/api/login';else{note=`Not yet. X says you do not follow @${FOLLOW}.`;step()}}
 const cameBack=()=>{if(gone&&!document.hidden&&Date.now()-gone>1200){gone=0;setTimeout(lookX,500)}};addEventListener('focus',cameBack);document.addEventListener('visibilitychange',cameBack);
 const backX=new URLSearchParams(location.search).get('x');if(backX){history.replaceState(null,'',location.pathname);if(backX==='ok'&&S.n)setTimeout(win,400);else{if(backX==='no'){went=2;note=`You do not follow @${FOLLOW} yet. Follow, then press Check again.`}else if(backX==='deny')note='X needs your OK to see the follow. Nothing is posted for you.';else if(backX==='err')real=-1;setTimeout(step,400)}}
